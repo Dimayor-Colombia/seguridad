@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>Orden Público · Pantallas DIMAYOR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   PANTALLA ORDEN PÚBLICO – DIMAYOR
+   Sigue la "Guía de estilo y datos — Pantallas DIMAYOR"
+   Lienzo fijo 1920×1080 · encabezado 96 · cuerpo 940 · leyenda 44
+   ===================================================================== */
+html,body{ width:100%; height:100%; margin:0; overflow:hidden; }
+*{ box-sizing:border-box; }
+body{
+  font-family:'DM Sans', system-ui, sans-serif; color:#fff;
+  background:
+    radial-gradient(900px 500px at 8% -10%, rgba(255,255,255,.06), transparent 65%),
+    linear-gradient(180deg, #0d0f14, #050608);
+}
+:root{
+  --rojo:#e11d48; --amarillo:#f59e0b; --verde:#16a34a; --azul:#004c99;
+  --txt2:rgba(255,255,255,.6); --linea:rgba(255,255,255,.1); --tarjeta:rgba(255,255,255,.04);
+}
+#stage{
+  position:absolute; left:50%; top:50%; width:1920px; height:1080px;
+  transform-origin:center center; transform:translate(-50%,-50%) scale(var(--k,1));
+}
+.board{ width:100%; height:100%; display:flex; flex-direction:column; }
+
+/* ---------- Encabezado (96 px) ---------- */
+header{ height:96px; flex:none; display:flex; align-items:center; justify-content:space-between;
+  padding:0 40px; border-bottom:1px solid rgba(255,255,255,.08); }
+.brand{ display:flex; align-items:center; gap:22px; }
+.brand img{ height:46px; }
+.brand .logoTxt{ font-size:30px; font-weight:900; letter-spacing:.08em; }
+.brand .sep{ width:2px; height:44px; background:rgba(255,255,255,.18); border-radius:2px; }
+.brand .t1{ font-size:30px; font-weight:800; }
+.brand .t2{ font-size:15px; color:var(--txt2); letter-spacing:.04em; text-transform:uppercase; }
+.clock{ text-align:right; }
+.clock .time{ font-family:'DM Mono', monospace; font-size:38px; font-weight:500; line-height:1.1; }
+.clock .date{ font-size:15px; color:rgba(255,255,255,.65); }
+
+/* ---------- Cuerpo (940 px) ---------- */
+.body{ height:940px; flex:none; padding:22px 40px 20px; display:flex; flex-direction:column; gap:20px; }
+
+/* Indicadores */
+.kpis{ height:118px; flex:none; display:grid; grid-template-columns:repeat(5,1fr); gap:18px; }
+.kpi{ background:var(--tarjeta); border:1px solid var(--linea); border-radius:18px; padding:0 22px;
+  display:flex; align-items:center; gap:18px; position:relative; overflow:hidden; }
+.kpi::before{ content:''; position:absolute; left:0; top:0; bottom:0; width:8px; background:var(--c); }
+.kpi .num{ font-family:'DM Mono', monospace; font-size:58px; font-weight:500; line-height:1; color:var(--c); min-width:72px; padding-left:8px; }
+.kpi .lbl{ font-size:16px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:rgba(255,255,255,.75); line-height:1.3; }
+
+/* Paneles */
+.main{ flex:1; min-height:0; display:grid; grid-template-columns:1.62fr 1fr; gap:22px; }
+.panel{ display:flex; flex-direction:column; gap:14px; min-height:0; }
+.panel .cuerpo{ flex:1; min-height:0; background:var(--tarjeta); border:1px solid var(--linea); border-radius:18px; overflow:hidden; }
+
+/* Barra de título "firma" */
+.tblTitle{ height:52px; flex:none; display:flex; align-items:center; gap:12px; padding:0 18px 0 20px; border-radius:14px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 46%, rgba(0,0,0,.14) 100%),
+    linear-gradient(90deg, rgba(0,0,0,.24) 0%, rgba(0,0,0,.10) 40%, rgba(0,0,0,0) 68%),
+    var(--comp-color);
+  color:#fff; font-size:21px; font-weight:900; letter-spacing:.07em; text-transform:uppercase;
+  text-shadow:0 2px 0 rgba(0,0,0,.30), 0 0 12px rgba(0,0,0,.35);
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.18); transition:background .6s; }
+.tblTitle .tag{ margin-left:auto; padding:6px 13px; border-radius:20px; background:rgba(0,0,0,.28);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.22); font-size:13px; font-weight:800; }
+.dots{ display:flex; gap:7px; align-items:center; }
+.dots i{ width:10px; height:10px; border-radius:50%; background:rgba(255,255,255,.25); transition:all .4s; }
+.dots i.on{ width:28px; border-radius:5px; background:#d1d5db; }
+
+/* Alertas */
+#lista{ height:100%; padding:16px; display:flex; flex-direction:column; gap:12px; transition:opacity .6s, transform .6s; }
+#lista.out{ opacity:0; transform:translateY(18px); }
+.alerta{ flex:none; height:calc((100% - 48px) / 5); display:grid; grid-template-columns:8px 1fr auto; gap:20px; align-items:center;
+  border-radius:14px; padding-right:22px; overflow:hidden; background:rgba(255,255,255,.035);
+  border:1px solid rgba(255,255,255,.08);
+  animation:slideIn .45s cubic-bezier(.16,1,.3,1) both; animation-delay:calc(var(--i) * .05s); }
+.alerta .barra{ align-self:stretch; background:var(--nc); }
+.alerta.ROJO{ --nc:var(--rojo); background:linear-gradient(90deg, rgba(225,29,72,.16), rgba(225,29,72,.04) 60%); }
+.alerta.AMARILLO{ --nc:var(--amarillo); background:linear-gradient(90deg, rgba(245,158,11,.14), rgba(245,158,11,.03) 60%); }
+.alerta.VERDE{ --nc:var(--verde); background:linear-gradient(90deg, rgba(22,163,74,.14), rgba(22,163,74,.03) 60%); }
+.alerta .ciudad{ font-size:17px; font-weight:900; letter-spacing:.1em; text-transform:uppercase; color:var(--nc); margin-bottom:5px; }
+.alerta .ciudad .sens{ color:#fda4af; margin-left:8px; letter-spacing:.06em; }
+.alerta .tit{ font-size:26px; font-weight:700; line-height:1.22;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.alerta .meta{ text-align:right; white-space:nowrap; }
+.alerta .meta .hace{ font-family:'DM Mono', monospace; font-size:24px; font-weight:500; }
+.alerta .meta .medio{ font-size:14px; color:var(--txt2); margin-top:4px; max-width:230px; overflow:hidden; text-overflow:ellipsis; }
+
+.vacio{ height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center; }
+.vacio .ico{ width:120px; height:120px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font-size:64px; background:rgba(22,163,74,.15); box-shadow:0 0 0 3px var(--verde); }
+.vacio .txt{ font-size:40px; font-weight:900; letter-spacing:.06em; text-transform:uppercase; }
+.vacio .sub{ font-size:20px; color:var(--txt2); }
+
+/* Ciudades */
+#ciudades{ height:100%; padding:14px; display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.ciu{ display:flex; align-items:center; gap:10px; padding:0 14px; border-radius:10px; min-height:0; overflow:hidden;
+  background:rgba(255,255,255,.03); border-left:6px solid rgba(255,255,255,.12);
+  animation:slideIn .45s cubic-bezier(.16,1,.3,1) both; animation-delay:calc(var(--i) * .02s); }
+.ciu.n-ROJO{ border-left-color:var(--rojo); background:rgba(225,29,72,.12); }
+.ciu.n-AMARILLO{ border-left-color:var(--amarillo); background:rgba(245,158,11,.10); }
+.ciu.n-VERDE{ border-left-color:var(--verde); background:rgba(22,163,74,.10); }
+.ciu .nom{ font-size:18px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ciu .nom .sens{ font-size:14px; margin-left:4px; }
+.ciu .cts{ margin-left:auto; display:flex; gap:6px; }
+.meta .cts{ display:flex; gap:6px; }
+.meta .ct{ font-size:20px; min-width:36px; height:32px; border-radius:16px; }
+.ct{ font-family:'DM Mono', monospace; font-size:16px; font-weight:500; min-width:30px; height:26px; border-radius:13px;
+  padding:0 8px; display:flex; align-items:center; justify-content:center; color:#fff; }
+.ct.r{ background:var(--rojo); } .ct.a{ background:var(--amarillo); color:#1a1200; } .ct.v{ background:var(--verde); }
+.ciu .ok{ margin-left:auto; color:rgba(255,255,255,.35); font-size:13px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+
+/* ---------- Leyenda (44 px): cinta + estado ---------- */
+footer{ height:44px; flex:none; display:grid; grid-template-columns:auto 1fr auto; align-items:center;
+  border-top:1px solid rgba(255,255,255,.08); position:relative; overflow:hidden; }
+.cintaLbl{ height:100%; display:flex; align-items:center; padding:0 22px; font-size:14px; font-weight:900; letter-spacing:.1em;
+  text-transform:uppercase; color:#fff; text-shadow:0 1px 0 rgba(0,0,0,.35);
+  background:linear-gradient(180deg, rgba(255,255,255,.22), rgba(0,0,0,.14)), var(--azul); }
+.cinta{ overflow:hidden; white-space:nowrap; height:100%; display:flex; align-items:center; }
+.cintaMov{ display:inline-block; padding-left:100%; font-size:18px; font-weight:500; color:rgba(255,255,255,.85); animation:correr linear infinite; }
+.cintaMov b{ color:#fff; font-weight:900; letter-spacing:.06em; }
+.cintaMov .sp{ margin:0 28px; opacity:.35; }
+.estado{ padding:0 40px 0 22px; display:flex; align-items:center; gap:12px; font-size:14px; color:var(--txt2); }
+.estado .fu{ display:flex; gap:5px; }
+.estado .fu i{ width:9px; height:9px; border-radius:50%; background:var(--verde); }
+.estado .fu i.mal{ background:var(--rojo); } .estado .fu i.esp{ background:var(--amarillo); }
+.progreso{ position:absolute; left:0; bottom:0; height:3px; background:#d1d5db; width:0; }
+
+.demo{ position:absolute; top:10px; left:50%; transform:translateX(-50%); font-size:13px; font-weight:900; letter-spacing:.1em;
+  padding:5px 14px; border-radius:20px; background:rgba(245,158,11,.9); color:#1a1200; display:none; }
+
+@keyframes slideIn{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:none; } }
+@keyframes correr{ from{ transform:translateX(0); } to{ transform:translateX(-100%); } }
+@keyframes latir{ 0%,100%{ opacity:1; } 50%{ opacity:.35; } }
+.latido{ animation:latir 1.6s ease-in-out infinite; }
+</style>
+</head>
+<body>
+<div id="stage"><div class="board">
+  <header>
+    <div class="brand">
+      <img id="logo" src="https://lh3.googleusercontent.com/d/1l4mdgdoIJxuPBRY8VDhhC-AJQW6vgdWr" alt="DIMAYOR"
+           onerror="this.outerHTML='<span class=&quot;logoTxt&quot;>DIMAYOR</span>'">
+      <div class="sep"></div>
+      <div>
+        <div class="t1">Orden Público y Movilidad</div>
+        <div class="t2">Policía · Fuerzas Militares · Medios · Tráfico · Sismos — últimas 24 horas</div>
+      </div>
+    </div>
+    <div class="clock"><div class="time" id="hora">--:--</div><div class="date" id="fecha"></div></div>
+  </header>
+
+  <div class="body">
+    <div class="kpis">
+      <div class="kpi" style="--c:var(--rojo)"><div class="num" id="kRojo">0</div><div class="lbl">Alertas<br>críticas</div></div>
+      <div class="kpi" style="--c:var(--amarillo)"><div class="num" id="kAmarillo">0</div><div class="lbl">Situaciones<br>de atención</div></div>
+      <div class="kpi" style="--c:var(--verde)"><div class="num" id="kVerde">0</div><div class="lbl">Reportes<br>informativos</div></div>
+      <div class="kpi" style="--c:#6fb2e3"><div class="num" id="kCiudades">0</div><div class="lbl">Ciudades con<br>novedades</div></div>
+      <div class="kpi" style="--c:#d1d5db"><div class="num" id="kUltima">–</div><div class="lbl">Última<br>novedad</div></div>
+    </div>
+
+    <div class="main">
+      <div class="panel">
+        <div class="tblTitle" id="tituloLista" style="--comp-color:var(--rojo)">
+          <span id="tituloTxt">🚨 Alertas críticas</span>
+          <span class="tag" id="tagLista">0 en 24 h</span>
+          <div class="dots" id="dots"></div>
+        </div>
+        <div class="cuerpo"><div id="lista"></div></div>
+      </div>
+      <div class="panel">
+        <div class="tblTitle" style="--comp-color:var(--azul)">
+          📍 Ciudades <span class="tag">⚠️ Zona sensible DIJIN</span>
+        </div>
+        <div class="cuerpo"><div id="ciudades"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="cintaLbl">Última hora</div>
+    <div class="cinta"><div class="cintaMov" id="cinta"></div></div>
+    <div class="estado"><span id="actualizado">Cargando…</span><span class="fu" id="fuentes"></span></div>
+    <div class="progreso" id="progreso"></div>
+  </footer>
+</div></div>
+<div class="demo" id="demo">DATOS DE EJEMPLO</div>
+
+<script>
+/* =====================================================================
+   CONFIGURACIÓN (una línea por elemento)
+   ===================================================================== */
+const CONFIG = {
+  API_URL: "https://script.google.com/macros/s/AKfycbxm2JsCqlkF_LF3wYGynacbAie7Pbx4K98IFZVvtx11aFIpT2SXPSUXJvbWE0LmB6IgjA/exec", // Apps Script "Seguridad Dimayor"
+  LOGO_URL: "https://lh3.googleusercontent.com/d/1l4mdgdoIJxuPBRY8VDhhC-AJQW6vgdWr", // logo DIMAYOR (el mismo de calendario.html)
+  REFRESCO_MS: 2 * 60 * 1000,          // trae datos nuevos cada 2 minutos
+  SEGUNDOS_PAGINA: 12,                 // tiempo de cada página de alertas
+  ALERTAS_POR_PAGINA: 5,               // alertas por página
+  ocultar: []                          // ej: ["cinta", "ciudades", "kpis"]
+};
+
+/* Secciones del panel principal, en orden (poner // delante oculta una) */
+const SECCIONES = [
+  { nivel: "ROJO",     titulo: "🚨 Alertas críticas" },
+  { nivel: "AMARILLO", titulo: "⚠️ Situaciones de atención" },
+  { nivel: "VERDE",    titulo: "ℹ️ Reportes informativos" },
+  { nivel: "CIUDADES", titulo: "📍 Ciudades con novedades" },
+];
+
+/* ===================================================================== */
+const COMBINADO = new URLSearchParams(location.search).has("combinado");
+const DEMO = /PEGAR_AQUI/.test(CONFIG.API_URL) || !CONFIG.API_URL || new URLSearchParams(location.search).has("demo");
+const $ = (id) => document.getElementById(id);
+const ORDEN = { ROJO: 3, AMARILLO: 2, VERDE: 1 };
+const ZONA = "Otras zonas";   // alertas 🔴 de Colombia sin ciudad monitoreada
+const COLOR = { ROJO: "var(--rojo)", AMARILLO: "var(--amarillo)", VERDE: "var(--verde)", CIUDADES: "var(--azul)" };
+
+let datos = null, paginas = [], pagina = 0, timerPagina = null, ciclando = false;
+
+/* ---------- Lienzo ---------- */
+function fitStage() {
+  const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+  $("stage").style.setProperty("--k", String(k));
+}
+addEventListener("resize", fitStage);
+addEventListener("orientationchange", fitStage);
+fitStage();
+
+/* ---------- Utilidades ---------- */
+const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function hace(iso) {
+  const min = Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000));
+  if (min < 1) return "ahora";
+  if (min < 60) return `hace ${min} min`;
+  return `hace ${Math.floor(min / 60)} h`;
+}
+const hora24 = (d) => d.toLocaleTimeString("es-CO", { timeZone: "America/Bogota", hour: "2-digit", minute: "2-digit", hour12: false });
+
+const WD_NAMES = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+const MESES_LARGO = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+function reloj() {   // mismo formato que calendario.html: "3:14 PM" · "Lunes, 30 de noviembre"
+  const b = new Date(Date.now() - 5 * 3600000);  // hora de Bogotá (UTC-5, sin horario de verano)
+  const h = b.getUTCHours();
+  $("hora").textContent = `${h % 12 === 0 ? 12 : h % 12}:${String(b.getUTCMinutes()).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+  $("fecha").textContent = `${WD_NAMES[b.getUTCDay()]}, ${b.getUTCDate()} de ${MESES_LARGO[b.getUTCMonth()]}`;
+}
+
+/* ---------- Datos ---------- */
+async function cargar() {
+  try {
+    if (DEMO) { datos = datosDemo(); $("demo").style.display = "block"; }
+    else {
+      const r = await fetch(`${CONFIG.API_URL}?accion=board&t=${Date.now()}`, { cache: "no-store" });
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error || "respuesta inválida");
+      (j.items || []).forEach((i) => { if (i.ciudad === "Nacional") i.ciudad = ZONA; });
+      datos = j;
+    }
+    pintar();
+  } catch (e) {
+    console.error(e);
+    $("actualizado").innerHTML = `Sin conexión · reintentando <span class="latido">●</span>`;
+  }
+}
+
+/* ---------- Pintar ---------- */
+function sensibles() {
+  const s = {};
+  (datos.ciudades || []).forEach((c) => { if (c.sensible) s[c.nombre] = true; });
+  return s;
+}
+
+function pintar() {
+  const items = datos.items || [];
+  const rojos = items.filter((i) => i.nivel === "ROJO");
+  const amarillos = items.filter((i) => i.nivel === "AMARILLO");
+  const verdes = items.filter((i) => i.nivel === "VERDE");
+  const sens = sensibles();
+
+  // Indicadores
+  $("kRojo").textContent = rojos.length;
+  $("kAmarillo").textContent = amarillos.length;
+  $("kVerde").textContent = verdes.length;
+  $("kCiudades").textContent = new Set(items.filter((i) => i.ciudad !== ZONA).map((i) => i.ciudad)).size;
+  $("kUltima").textContent = items.length ? hora24(new Date(items[0].fecha)) : "–";
+  $("kRojo").classList.toggle("latido", rojos.some((i) => Date.now() - new Date(i.fecha) < 3600000));
+
+  // Panel principal: rota por secciones 🔴 → 🟡 → 🟢 (las secciones vacías no aparecen)
+  // Resumen por ciudad: conteos y su noticia más importante (la más grave y reciente)
+  const grupo = {};
+  items.forEach((i) => { (grupo[i.ciudad] = grupo[i.ciudad] || []).push(i); });
+  const resumenCiudades = Object.keys(grupo).map((n) => {
+    const its = grupo[n].slice().sort((a, b) => (ORDEN[b.nivel] - ORDEN[a.nivel]) || (new Date(b.fecha) - new Date(a.fecha)));
+    const c = { ROJO: 0, AMARILLO: 0, VERDE: 0 };
+    its.forEach((i) => c[i.nivel]++);
+    return { ciudad: n, top: its[0], c, max: ORDEN[its[0].nivel], total: its.length, nivel: its[0].nivel };
+  }).sort((a, b) => (b.max - a.max) || (b.c.ROJO - a.c.ROJO) || (b.total - a.total) || a.ciudad.localeCompare(b.ciudad));
+
+  const porNivel = { ROJO: rojos, AMARILLO: amarillos, VERDE: verdes, CIUDADES: resumenCiudades };
+  paginas = [];
+  SECCIONES.forEach((sec) => {
+    const lista = porNivel[sec.nivel] || [];
+    const total = Math.ceil(lista.length / CONFIG.ALERTAS_POR_PAGINA);
+    for (let p = 0; p < total; p++) {
+      const cuantas = sec.nivel === "CIUDADES" ? lista.filter((r) => r.ciudad !== ZONA).length : lista.length; // "Otras zonas" no es ciudad
+      paginas.push({ sec, items: lista.slice(p * CONFIG.ALERTAS_POR_PAGINA, (p + 1) * CONFIG.ALERTAS_POR_PAGINA), n: p, total, cuantas });
+    }
+  });
+  if (pagina >= paginas.length) pagina = 0;
+  pintarPagina();
+
+  // Ciudades
+  const porC = {};
+  items.forEach((i) => {
+    const c = porC[i.ciudad] || (porC[i.ciudad] = { ROJO: 0, AMARILLO: 0, VERDE: 0, max: 0 });
+    c[i.nivel]++; c.max = Math.max(c.max, ORDEN[i.nivel] || 0);
+  });
+  const nombres = (datos.ciudades || []).map((c) => c.nombre);
+  if (porC[ZONA]) nombres.unshift(ZONA);
+  const peso = (n) => { const p = porC[n]; return p ? p.max * 10000 + p.ROJO * 100 + p.AMARILLO * 10 + p.VERDE : 0; };
+  nombres.sort((a, b) => peso(b) - peso(a) || a.localeCompare(b));
+  const txt = { 3: "ROJO", 2: "AMARILLO", 1: "VERDE" };
+  $("ciudades").style.gridTemplateRows = `repeat(${Math.ceil(nombres.length / 2)}, 1fr)`;
+  $("ciudades").innerHTML = nombres.map((n, k) => {
+    const p = porC[n];
+    const cts = p
+      ? `<div class="cts">${p.ROJO ? `<span class="ct r">${p.ROJO}</span>` : ""}${p.AMARILLO ? `<span class="ct a">${p.AMARILLO}</span>` : ""}${p.VERDE ? `<span class="ct v">${p.VERDE}</span>` : ""}</div>`
+      : `<span class="ok">Sin novedad</span>`;
+    return `<div class="ciu ${p ? "n-" + txt[p.max] : ""}" style="--i:${k}"><span class="nom">${esc(n)}${sens[n] ? '<span class="sens">⚠️</span>' : ""}</span>${cts}</div>`;
+  }).join("");
+
+  // Cinta: las 10 novedades más recientes de cualquier nivel
+  const EMO = { ROJO: "🔴", AMARILLO: "🟡", VERDE: "🟢" };
+  const cinta = items.length
+    ? items.slice(0, 10).map((i) => `${EMO[i.nivel] || ""} <b>${esc(i.ciudad.toUpperCase())}</b> ${esc(i.titulo)}`).join('<span class="sp">●</span>')
+    : "Sin novedades en las últimas 24 horas";
+  const el = $("cinta");
+  if (el.dataset.txt !== cinta) {
+    el.dataset.txt = cinta; el.innerHTML = cinta;
+    el.style.animationDuration = `${Math.max(30, el.textContent.length * 0.15)}s`;
+  }
+
+  // Estado de fuentes
+  $("actualizado").textContent = `Actualizado ${hora24(new Date(datos.generado))}`;
+  $("fuentes").innerHTML = (datos.fuentes || []).map((f) => {
+    const e = String(f.estado || "");
+    const c = e.startsWith("❌") ? "mal" : (e.includes("⏳") || e.startsWith("⚠️") ? "esp" : "");
+    return `<i class="${c}" title="${esc(f.nombre)}: ${esc(e)}"></i>`;
+  }).join("");
+
+  if (!COMBINADO && !ciclando) iniciarCiclo();
+}
+
+function pintarPagina() {
+  const sens = sensibles();
+  const cont = $("lista");
+  if (!paginas.length) {
+    $("tituloLista").style.setProperty("--comp-color", "var(--verde)");
+    $("tituloTxt").textContent = "✓ Sin novedades";
+    $("tagLista").textContent = "0 en 24 h";
+    cont.innerHTML = `<div class="vacio"><div class="ico">✓</div><div class="txt">Sin novedades</div><div class="sub">No hay situaciones reportadas en las ciudades monitoreadas en las últimas 24 horas</div></div>`;
+    $("dots").innerHTML = "";
+    return;
+  }
+  const pg = paginas[pagina];
+  $("tituloLista").style.setProperty("--comp-color", COLOR[pg.sec.nivel]);
+  $("tituloTxt").textContent = pg.sec.titulo;
+  $("tagLista").textContent = pg.sec.nivel === "CIUDADES" ? `${pg.cuantas} ${pg.cuantas === 1 ? "ciudad" : "ciudades"}` : `${pg.cuantas} en 24 h`;
+  if (pg.sec.nivel === "CIUDADES") {
+    cont.innerHTML = pg.items.map((r, k) => `
+    <div class="alerta ${esc(r.nivel)}" style="--i:${k}">
+      <div class="barra"></div>
+      <div>
+        <div class="ciudad">${esc(r.ciudad)}${sens[r.ciudad] ? '<span class="sens">⚠️ Zona sensible</span>' : ""}</div>
+        <div class="tit">${esc(r.top.titulo)}</div>
+      </div>
+      <div class="meta">
+        <div class="cts" style="justify-content:flex-end">${r.c.ROJO ? `<span class="ct r">${r.c.ROJO}</span>` : ""}${r.c.AMARILLO ? `<span class="ct a">${r.c.AMARILLO}</span>` : ""}${r.c.VERDE ? `<span class="ct v">${r.c.VERDE}</span>` : ""}</div>
+        <div class="medio" style="margin-top:8px">${r.total} ${r.total === 1 ? "novedad" : "novedades"} · última ${hace(r.top.fecha)}</div>
+      </div>
+    </div>`).join("");
+    $("dots").innerHTML = pg.total > 1 ? Array.from({ length: pg.total }, (_, k) => `<i class="${k === pg.n ? "on" : ""}"></i>`).join("") : "";
+    return;
+  }
+  cont.innerHTML = pg.items.map((i, k) => `
+    <div class="alerta ${esc(i.nivel)}" style="--i:${k}">
+      <div class="barra"></div>
+      <div>
+        <div class="ciudad">${esc(i.ciudad)}${sens[i.ciudad] ? '<span class="sens">⚠️ Zona sensible</span>' : ""}</div>
+        <div class="tit">${esc(i.titulo)}</div>
+      </div>
+      <div class="meta"><div class="hace">${hace(i.fecha)}</div><div class="medio">${esc(i.medio)}</div></div>
+    </div>`).join("");
+  // Puntos: páginas de la sección actual
+  $("dots").innerHTML = pg.total > 1 ? Array.from({ length: pg.total }, (_, k) => `<i class="${k === pg.n ? "on" : ""}"></i>`).join("") : "";
+}
+
+/* ---------- Ciclo de páginas + barra de progreso ---------- */
+function progreso(seg) {
+  const p = $("progreso");
+  p.style.transition = "none"; p.style.width = "0";
+  void p.offsetWidth;
+  p.style.transition = `width ${seg}s linear`; p.style.width = "100%";
+}
+
+function iniciarCiclo() {
+  ciclando = true;
+  pagina = 0;
+  pintarPagina();
+  siguiente(0);
+}
+
+function siguiente(vueltas) {
+  clearTimeout(timerPagina);
+  progreso(CONFIG.SEGUNDOS_PAGINA);
+  timerPagina = setTimeout(() => {
+    const total = Math.max(1, paginas.length);
+    if (COMBINADO && pagina >= total - 1) {           // terminó todas sus páginas: avisa al index
+      ciclando = false;
+      parent.postMessage({ evt: "alertasDone", total }, "*");
+      return;
+    }
+    if (paginas.length > 1) {
+      $("lista").classList.add("out");
+      setTimeout(() => { pagina = (pagina + 1) % paginas.length; pintarPagina(); $("lista").classList.remove("out"); }, 600);
+    }
+    siguiente(vueltas + 1);
+  }, CONFIG.SEGUNDOS_PAGINA * 1000);
+}
+
+addEventListener("message", (e) => { if (e.data && e.data.cmd === "start") iniciarCiclo(); });
+
+/* ---------- Ocultar elementos ---------- */
+const MAPA_OCULTAR = { cinta: "footer", kpis: ".kpis" };
+CONFIG.ocultar.forEach((o) => {
+  if (o === "ciudades") { document.querySelector(".main").style.gridTemplateColumns = "1fr"; document.querySelectorAll(".panel")[1].style.display = "none"; }
+  else if (MAPA_OCULTAR[o]) document.querySelector(MAPA_OCULTAR[o]).style.visibility = "hidden";
+});
+
+/* ---------- Datos de ejemplo ---------- */
+function datosDemo() {
+  const m = (min) => new Date(Date.now() - min * 60000).toISOString();
+  const ciudades = ["Bogotá", "Medellín", "Cali", "Barranquilla", "Cartagena", "Santa Marta", "Bucaramanga", "Floridablanca", "Cúcuta", "Pereira", "Manizales", "Armenia", "Ibagué", "Neiva", "Pasto", "Tunja", "Villavicencio", "Montería", "Envigado", "Itagüí", "Rionegro", "Palmira", "Popayán", "Valledupar", "Barrancabermeja", "Sincelejo"];
+  const sens = ["Bogotá", "Barranquilla", "Cartagena", "Medellín", "Cali"];
+  return {
+    ok: true, generado: new Date().toISOString(),
+    ciudades: ciudades.map((n) => ({ nombre: n, sensible: sens.includes(n) })),
+    fuentes: [{ nombre: "Policía", estado: "✅" }, { nombre: "FFMM", estado: "✅" }, { nombre: "Google News", estado: "✅" }, { nombre: "Sismos", estado: "✅" }, { nombre: "DIJIN", estado: "✅" }, { nombre: "GDELT", estado: "✅ · ⏳" }],
+    items: [
+      { nivel: "ROJO", ciudad: "Cúcuta", titulo: "Atacan con explosivos una subestación de Policía en zona rural de Cúcuta", medio: "Google News", fecha: m(18) },
+      { nivel: "ROJO", ciudad: "Cali", titulo: "Bloqueo de vías en la salida a Jamundí por protesta de transportadores", medio: "El País Cali", fecha: m(42) },
+      { nivel: "ROJO", ciudad: "Villavicencio", titulo: "Atentado con carro bomba en Villavicencio deja daños en edificaciones cercanas", medio: "Pulzo", fecha: m(95) },
+      { nivel: "ROJO", ciudad: "Otras zonas", titulo: "Ataque con drones en el sur de Bolívar dejó un militar muerto y seis heridos", medio: "El Colombiano", fecha: m(130) },
+      { nivel: "ROJO", ciudad: "Bogotá", titulo: "Vía cerrada: Av. NQS → Calle 57 (cierre por manifestación)", medio: "TomTom", fecha: m(160) },
+      { nivel: "ROJO", ciudad: "Rionegro", titulo: "Rionegro despidió al subintendente asesinado en un ataque con drones explosivos", medio: "Minuto30", fecha: m(300) },
+      { nivel: "AMARILLO", ciudad: "Bogotá", titulo: "Fecode convoca una manifestación en Bogotá por un proyecto de ley educativa", medio: "HSB Noticias", fecha: m(25) },
+      { nivel: "AMARILLO", ciudad: "Bogotá", titulo: "Marchas y plantones en Bogotá entre el 30 de noviembre y el 4 de diciembre", medio: "Pulzo", fecha: m(70) },
+      { nivel: "AMARILLO", ciudad: "Bucaramanga", titulo: "Riña en el barrio Asturias terminó con un hombre muerto y un capturado", medio: "Vanguardia", fecha: m(110) },
+      { nivel: "AMARILLO", ciudad: "Ibagué", titulo: "Maestros protestan este lunes en Ibagué y el Tolima contra proyecto de ley", medio: "El Nuevo Día", fecha: m(200) },
+      { nivel: "AMARILLO", ciudad: "Medellín", titulo: "Trancón fuerte: Autopista Sur → Itagüí", medio: "TomTom", fecha: m(15) },
+      { nivel: "VERDE", ciudad: "Pasto", titulo: "Capturan a dos presuntos prestamistas ilegales en Pasto", medio: "Policía Nacional", fecha: m(240) },
+      { nivel: "VERDE", ciudad: "Barranquilla", titulo: "Policía refuerza operativos de seguridad en el centro de Barranquilla", medio: "Policía Nacional", fecha: m(320) }
+    ]
+  };
+}
+
+/* ---------- Arranque ---------- */
+if (CONFIG.LOGO_URL && $("logo")) $("logo").src = CONFIG.LOGO_URL;
+reloj(); setInterval(reloj, 1000);
+cargar(); setInterval(cargar, CONFIG.REFRESCO_MS);
+setInterval(() => { if (datos && !$("lista").classList.contains("out")) pintarPagina(); }, 60000); // refresca "hace X min"
+</script>
+</body>
+</html>
